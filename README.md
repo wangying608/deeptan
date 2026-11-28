@@ -656,13 +656,12 @@ If you encounter any problems when using DeepTAN, or if you have questions about
 If you use DeepTAN in your research, please cite our paper:
 
 ```
-@article{deeptan2026,
-    title   = {Full title of the paper},
-    author  = {Full author list},
-    journal = {Molecular Plant},
-    year    = {2026},
-    doi     = {Article DOI},
-    url     = {https://doi.org/Article DOI}
+@article{wang2026deeptan,
+  title   = {DeepTAN: A graph-based deep learning architecture for trait-aware gene network inference and functional gene prioritization},
+  author  = {Wang, Ying and Meng, Zeming and Hu, Xiaona and Wu, Chenhua and Feng, Jiabao and Li, Zenglin and Miao, Zhenyan},
+  journal = {Molecular Plant},
+  year    = {2026},
+  note    = {Provisionally accepted}
 }
 ```
 
