@@ -31,7 +31,7 @@
 - **Machine Learning**: Feature selection and graph neural network initialization
 - **Data Mining**: Discovering non-linear relationships between variables
 
-> `mi2graph` is used for data preprocessing in our [DeepTAN](https://pypi.org/project/deeptan/) project.
+> `mi2graph` is used for data preprocessing in our [DeepTAN](https://pypi.org/project/deeptan-network/) project.
 
 ---
 
@@ -102,6 +102,45 @@ mi2graph \
 | `--threads` | `-t` | `0` | Number of threads (0 = use all available - 1) |
 
 ---
+
+- The default settings provide a starting point, **not universally optimal parameters**. Parameter selection should consider the number of samples, the number of input features, the desired network density, and available computational resources. We recommend testing several configurations on a representative subset before running the full dataset.
+
+#### Feature selection: `--nfeat` and `--threcv`
+
+- **Default:** `--nfeat 5000`, `--threcv 0.1`.
+- With `--nfeat N` where `N > 0`, the program retains up to the top `N` features ranked by their maximum sliding-window coefficient of variation (CV). **In this mode, `--threcv` is ignored.** If `N` exceeds the number of input features, all available features are retained at this stage.
+- With `--nfeat 0`, features are instead retained when their computed CV is at least `--threcv`. Increasing `--threcv` generally reduces the number of features; lowering it may retain low-variability features.
+- CV is computed from the complete feature and multiple windows; this is **not** the same as ranking features using only their global CV. High CV alone does not establish biological relevance.
+- For expression data, first address low counts, zero inflation, outliers, and appropriate transformation. Consider whether low-variance but known functional genes should be retained by a separate analysis.
+
+#### Redundancy filtering: `--chksim` and `--threpcc`
+
+- **Default:** disabled (`--chksim` not supplied); `--threpcc 0.95`.
+- Add `--chksim` to enable redundant-feature removal. The program compares the **absolute** Pearson correlation of feature pairs, taking the highest correlation from the full samples and the sliding windows.
+- A lower `--threpcc` (e.g., `0.90`) makes removal more aggressive; a higher value (e.g., `0.98`) is more conservative. These are illustrative values, not validated optima.
+- **Caution:** strong negative correlations also count as similar, and correlated genes may represent distinct biological functions. Consider leaving `--chksim` disabled when the goal is to preserve potentially meaningful co-expression relationships.
+- Pairwise similarity comparisons can be expensive for large feature sets.
+
+#### Edge filtering: `--thremi`
+
+- **Default:** `0.05`.
+- This is a threshold on the program's window-optimized **normalized mutual information (NMIC)** score. Higher values typically result in fewer retained feature pairs; lower values produce denser networks.
+- Suggested exploratory grid: `0.02`, `0.05`, `0.10`, `0.20`. Check the number of retained features and edges, graph connectivity, and downstream-task performance rather than treating any score as a statistical significance level.
+- NMIC scores depend on discretization and window selection. 
+
+#### Dynamic sliding windows
+
+- **Smaller `--minwin`** permits more localized patterns but may increase sensitivity to noise and unstable estimates.
+- **Larger `--minwin`** emphasizes patterns supported by more observations but may miss localized associations.
+- **Smaller `--stepwin` / `--stepsli`** evaluates more windows and increases runtime; maximizing scores over more windows may also increase chance associations.
+- **Larger steps** reduce computation but may miss local peaks.
+- Use ratios satisfying `0 < minwin < maxwin < 1`, with positive step ratios. At the converted integer level, the minimum window must be at least 2 observations and both steps at least 1. The code also requires more than 10 observations. Very small sample sizes are generally inappropriate for stable histogram-based MI estimates.
+
+### Threads and computational cost
+
+- **Default:** `--threads 0` selects the machine's available parallelism, minus one thread when more than two are available.
+- Set `--threads N` to limit thread usage (up to the program's detected default allocation); reducing threads may help on shared servers but does not necessarily reduce the memory required for the result arrays.
+- After feature filtering, the algorithm evaluates every unique feature pair: **`N × (N − 1) / 2`**. For 500, 2,000, and 5,000 features, this means 124,750; 1,999,000; and 12,497,500 pairs, respectively. Runtime and memory can increase rapidly as `--nfeat` grows.
 
 ## Algorithm
 

@@ -540,7 +540,7 @@ They contain structural information required by later stages.
 #### 7.2 Label consistency
 If you use classification or multitask settings, ensure that the label parquet file is aligned with the cell order and sample naming convention used in the dataset.
 
-#### 7.3 GPU memory tuning
+#### 7.3 GPU memory tuning and troubleshooting
 For large datasets, the shell training script shows several useful environment variables for memory optimization, such as:
 
 - [ ] PYTORCH_CUDA_ALLOC_CONF
@@ -556,6 +556,86 @@ You may need to adjust:
 - [ ] number of workers,
 depending on your hardware.
 
+GPU memory consumption in DeepTAN depends on the batch size, the number of graph nodes and edges, model architecture, and available GPU memory.
+
+During Optuna-based hyperparameter tuning, if a CUDA out-of-memory (OOM) error occurs, DeepTAN automatically prunes the current trial and displays the following warning:
+
+```text
+Out of memory error, skipping trial
+```
+
+If this warning occurs frequently, or if direct training fails due to insufficient GPU memory, we recommend adjusting the following parameters.
+
+##### Recommended parameter adjustments
+
+| Parameter | Recommended adjustment |
+|---|---|
+| `--bs` | Reduce the batch size. |
+| `--agb` | Increase the number of gradient accumulation steps to compensate for a smaller batch size. |
+| `--nj` | Set the number of parallel Optuna jobs to 1 when using a single GPU. |
+| `--thre_mi` | Increase the mutual information threshold during data preparation to reduce guide graph density. |
+| `--nfeat` | Reduce the number of retained features during guide graph construction if memory limitations persist. |
+| Model dimensions | Consider smaller node embedding dimensions, graph embedding dimensions, and fewer attention heads when training a new model. |
+
+##### Batch size and gradient accumulation
+
+We recommend reducing the batch size first and increasing the gradient accumulation steps accordingly to maintain approximately the same effective batch size.
+
+The following configurations are examples for single-GPU training:
+
+| Batch size (`--bs`) | Gradient accumulation (`--agb`) | Effective batch size |
+|---|---|---|
+| 16 | 1 | 16 |
+| 8 | 2 | 16 |
+| 4 | 4 | 16 |
+| 2 | 8 | 16 |
+| 1 | 16 | 16 |
+
+A smaller batch size reduces peak GPU memory consumption, while gradient accumulation allows gradients from multiple batches to be accumulated before updating model parameters.
+
+##### Adjusting guide graph size and model complexity
+
+For large or dense guide graphs, reducing the batch size alone may not be sufficient. In this case, we recommend:
+
+- Increasing the mutual information threshold (`--thre_mi`) during data preparation to retain fewer edges.
+- Reducing the number of retained features (`--nfeat`) during guide graph construction.
+- Reducing the node embedding dimension, graph embedding dimension, or number of attention heads when training a new model.
+- Restricting the hyperparameter search space to smaller model configurations.
+
+After modifying the guide graph configuration, regenerate the corresponding litdata files before training.
+
+> **Note:** Excessive feature or edge filtering may result in the loss of biologically relevant information. We recommend evaluating model performance when adjusting these parameters.
+
+##### Additional memory optimization
+
+Before training, check the available GPU memory using:
+
+```bash
+nvidia-smi
+```
+
+When memory fragmentation is suspected, the following PyTorch environment variable may help:
+
+```bash
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+```
+
+This setting may help reduce memory fragmentation on supported configurations, but it does not increase the physical GPU memory capacity.
+
+##### Recommended troubleshooting order
+
+If you encounter CUDA OOM errors, we recommend the following steps:
+
+1. Reduce the batch size (`--bs`).
+2. Increase gradient accumulation steps (`--agb`) accordingly.
+3. Set the number of parallel Optuna jobs (`--nj`) to 1.
+4. Reduce guide graph density by increasing `--thre_mi`.
+5. Reduce the number of retained features (`--nfeat`) if necessary.
+6. Reduce model complexity or restrict the hyperparameter search space.
+
+> **Important:** The appropriate configuration depends on the available GPU memory, graph size, graph density, and model complexity. The suggested parameter values are starting points rather than universally optimal settings. We recommend prioritizing batch size and gradient accumulation adjustments before modifying the guide graph to minimize the loss of biologically relevant information.
+
+
 ### 8. Questions and feedback
 
 If you encounter any problems when using DeepTAN, or if you have questions about installation, data preparation, model training, prediction, or evaluation, please feel free to open an issue in this repository.
@@ -569,5 +649,21 @@ If you encounter any problems when using DeepTAN, or if you have questions about
 - a minimal example or relevant file structure, if possible.
 
 🙌 We welcome bug reports, feature requests, documentation suggestions, and general feedback.
+
+
+## Citation
+
+If you use DeepTAN in your research, please cite our paper:
+
+```
+@article{deeptan2026,
+    title   = {Full title of the paper},
+    author  = {Full author list},
+    journal = {Molecular Plant},
+    year    = {2026},
+    doi     = {Article DOI},
+    url     = {https://doi.org/Article DOI}
+}
+```
 
 **Thank you for your interest in DeepTAN!** 
