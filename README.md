@@ -4,6 +4,7 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/deeptan-network.svg)](https://pypi.org/project/deeptan-network/)
 [![PyPI Downloads](https://img.shields.io/pypi/dm/deeptan-network)](https://pypi.org/project/deeptan-network/)
+[![Documentation](https://img.shields.io/badge/docs-DeepTAN-blue)](https://tvtmzm.github.io/deeptan-docs/index.html)
 
 </div>
 
@@ -653,15 +654,16 @@ If you encounter any problems when using DeepTAN, or if you have questions about
 
 ## Citation
 
-If you use DeepTAN in your research, please cite our paper:
+If you use DeepTAN in your research, please cite the accepted article:
+Wang Y., Meng Z., Hu X., Wu C., Feng J., Li Z., and Miao Z. (2027). DeepTAN: A graph-based deep learning architecture for trait-aware gene network inference and functional gene prioritization. Molecular Plant. https://doi.org/10.1016/j.molp.2026.11.016
 
 ```
-@article{wang2026deeptan,
+@article{wang2027deeptan,
   title   = {DeepTAN: A graph-based deep learning architecture for trait-aware gene network inference and functional gene prioritization},
   author  = {Wang, Ying and Meng, Zeming and Hu, Xiaona and Wu, Chenhua and Feng, Jiabao and Li, Zenglin and Miao, Zhenyan},
   journal = {Molecular Plant},
-  year    = {2026},
-  note    = {Provisionally accepted}
+  year    = {2027},
+  doi     = {10.1016/j.molp.2026.11.016}
 }
 ```
 
